@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔮 Ritmos da Casa — O Palantír dos Guardiões</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Fontes Épicas da Terra Média -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=MedievalSharp&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #0b0907 0%, #17110c 50%, #050403 100%);
+      color: #e2d1b0;
+      font-family: 'MedievalSharp', cursive, serif;
+      min-height: 100vh;
+    }
+    .lotr-title { font-family: 'Cinzel Decorative', serif; }
+    .lotr-sub { font-family: 'Cinzel', serif; }
+    .glass-card {
+      background: rgba(20, 15, 11, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    }
+    .card-ideal { border-color: rgba(52, 211, 153, 0.4); background: rgba(6, 78, 59, 0.15); }
+    .card-media { border-color: rgba(251, 191, 36, 0.4); background: rgba(120, 53, 15, 0.15); }
+    .card-atencao { border-color: rgba(251, 146, 60, 0.5); background: rgba(124, 45, 18, 0.2); }
+    .card-critico { border-color: rgba(248, 113, 113, 0.6); background: rgba(127, 29, 29, 0.25); }
+    .card-adiado { border-color: rgba(96, 165, 250, 0.5); background: rgba(30, 58, 138, 0.2); }
+    .card-observar { border-color: rgba(192, 132, 252, 0.5); background: rgba(88, 28, 135, 0.2); }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+
+  <div x-data="ritmosApp()" x-init="initApp();" class="max-w-md mx-auto space-y-5">
+
+    <!-- HEADER: O PALANTÍR DOS RITMOS DA CASA -->
+    <header class="glass-card rounded-3xl p-6 text-center border border-amber-600/40 relative overflow-hidden">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-[10px] lotr-sub font-bold uppercase tracking-widest text-amber-500/80">Radar de Manutenção • Minas Tirith</span>
+        <span x-show="loading" class="text-[10px] text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded-full animate-pulse border border-amber-700">Sync...</span>
+        <span x-show="!loading" class="text-[9px] text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800">🟢 Palantír Conectado</span>
+      </div>
+
+      <h1 class="text-xl md:text-2xl lotr-title font-bold text-amber-400 drop-shadow-md flex items-center justify-center gap-2 mt-1">
+        🔮 Ritmos da Casa
+      </h1>
+      <p class="text-xs text-amber-200/60 lotr-sub italic mt-1">"A evidência dos dias guarda a paz do nosso reino"</p>
+
+      <!-- BOTÃO NOVO PROCESSO + FILTRO -->
+      <div class="mt-4 flex gap-2">
+        <button @click="abrirModalNovo()" class="flex-1 py-3 bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-700 hover:from-amber-500 text-stone-950 font-black text-xs rounded-2xl shadow-lg border border-yellow-300/40 lotr-sub uppercase">
+          ➕ Novo Guardião (Processo)
+        </button>
+      </div>
+    </header>
+
+    <!-- RESUMO DOS 6 ESTADOS (RADAR EXECUTIVO) -->
+    <section class="glass-card rounded-3xl p-4 grid grid-cols-3 gap-2 text-center text-[10px] lotr-sub font-bold border border-amber-900/40">
+      <div class="p-2 bg-emerald-950/40 rounded-xl border border-emerald-800/40 text-emerald-300">
+        <span>🟢 Ideal</span>
+        <span class="block text-sm font-extrabold mt-0.5" x-text="contarEstado('ideal')"></span>
+      </div>
+      <div class="p-2 bg-amber-950/40 rounded-xl border border-amber-800/40 text-amber-300">
+        <span>🟡 Média</span>
+        <span class="block text-sm font-extrabold mt-0.5" x-text="contarEstado('media')"></span>
+      </div>
+      <div class="p-2 bg-orange-950/40 rounded-xl border border-orange-800/40 text-orange-300">
+        <span>🟠 Atenção</span>
+        <span class="block text-sm font-extrabold mt-0.5" x-text="contarEstado('atencao')"></span>
+      </div>
+      <div class="p-2 bg-rose-950/40 rounded-xl border border-rose-800/40 text-rose-300">
+        <span>🔴 Crítico</span>
+        <span class="block text-sm font-extrabold mt-0.5" x-text="contarEstado('critico')"></span>
+      </div>
+      <div class="p-2 bg-blue-950/40 rounded-xl border border-blue-800/40 text-blue-300">
+        <span>🔵 Adiado</span>
+        <span class="block text-sm font-extrabold mt-0.5" x-text="contarEstado('adiado')"></span>
+      </div>
+      <div class="p-2 bg-purple-950/40 rounded-xl border border-purple-800/40 text-purple-300">
+        <span>🟣 Observar</span>
+        <span class="block text-sm font-extrabold mt-0.5" x-text="contarEstado('observar')"></span>
+      </div>
+    </section>
+
+    <!-- LISTA DE CARTÕES DOS PROCESSOS -->
+    <section class="space-y-3">
+      <template x-for="(item, idx) in processos" :key="item.id">
+        <div class="glass-card rounded-2xl p-4 transition-all duration-300 space-y-2 border" :class="obterClasseCartao(item)">
+          
+          <!-- TOPO DO CARTÃO -->
+          <div class="flex justify-between items-start">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl" x-text="item.icon"></span>
+              <div>
+                <h3 class="text-sm font-bold text-amber-200" x-text="item.nome"></h3>
+                <span class="text-[10px] text-amber-200/50 uppercase tracking-wider font-semibold" x-text="item.categoria"></span>
+              </div>
+            </div>
+
+            <!-- BOLINHA E STATUS -->
+            <div class="text-right">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border inline-block" :class="obterBadgeStatus(item)">
+                <span x-text="obterTextoStatus(item)"></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- MENSAGEM DE LEITURA & DATAS -->
+          <div class="bg-black/40 p-2.5 rounded-xl border border-stone-800 text-[11px] space-y-1">
+            <div class="text-amber-200/80 italic" x-text="obterMensagemRitmo(item)"></div>
+            <div class="flex justify-between text-[10px] text-amber-200/50 pt-1 border-t border-stone-800/60">
+              <span>Última: <strong class="text-amber-300" x-text="formatarData(item.ultimaData)"></strong></span>
+              <span>Freq: <strong class="text-amber-300" x-text="item.diasFreq + ' dias'"></strong></span>
+            </div>
+          </div>
+
+          <!-- BOTÕES DE AÇÃO RÁPIDA -->
+          <div class="flex items-center gap-1.5 pt-1 text-xs">
+            <button @click="marcarFizAgora(idx)" class="flex-1 py-2 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700 text-emerald-200 font-bold rounded-xl transition flex items-center justify-center gap-1">
+              <span>⚔️ Fiz Agora</span>
+            </button>
+            <button @click="abrirAdiar(idx)" class="py-2 px-3 bg-blue-950/80 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold rounded-xl transition" title="Adiar Consciente">
+              <span>⏸️ Adiar</span>
+            </button>
+            <button @click="excluirProcesso(idx)" class="py-2 px-2.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 font-bold rounded-xl transition">
+              <span>🗑️</span>
+            </button>
+          </div>
+
+        </div>
+      </template>
+    </section>
+
+    <!-- MODAL: CADASTRAR NOVO PROCESSO -->
+    <template x-if="modalNovo">
+      <div class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-4 z-50">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4 border border-amber-500/50 animate-fade-in">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base lotr-title font-bold text-amber-300">➕ Novo Guardião da Casa</h3>
+            <button @click="modalNovo = false" class="text-amber-400 text-sm font-bold">✕</button>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-amber-200/80 font-bold mb-1">Nome do Processo:</label>
+              <input type="text" x-model="novo.nome" placeholder="Ex: Operação Quintal" class="w-full p-2.5 bg-stone-900 border border-amber-900/60 rounded-xl text-amber-100 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-amber-200/80 font-bold mb-1">Ícone Emoji:</label>
+                <input type="text" x-model="novo.icon" placeholder="🌿" class="w-full p-2.5 bg-stone-900 border border-amber-900/60 rounded-xl text-amber-100 text-center text-lg">
+              </div>
+              <div>
+                <label class="block text-amber-200/80 font-bold mb-1">Categoria:</label>
+                <select x-model="novo.categoria" class="w-full p-2.5 bg-stone-900 border border-amber-900/60 rounded-xl text-amber-100">
+                  <option value="Ambientes">🌿 Ambientes</option>
+                  <option value="Cozinha">🍽️ Cozinha</option>
+                  <option value="Roupas">👕 Roupas</option>
+                  <option value="Ciclos">🗑️ Ciclos</option>
+                  <option value="Animais">🐶 Animais</option>
+                  <option value="Equipamentos">👜 Equipamentos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-amber-200/80 font-bold mb-1">Frequência (Dias):</label>
+                <input type="number" min="1" x-model="novo.diasFreq" class="w-full p-2.5 bg-stone-900 border border-amber-900/60 rounded-xl text-amber-100">
+              </div>
+              <div>
+                <label class="block text-amber-200/80 font-bold mb-1">Tipo de Leitura:</label>
+                <select x-model="novo.tipo" class="w-full p-2.5 bg-stone-900 border border-amber-900/60 rounded-xl text-amber-100">
+                  <option value="dias">⏱️ Por Dias</option>
+                  <option value="estado">🟣 Baseado em Estado</option>
+                </select>
+              </div>
+            </div>
+
+            <button @click="salvarNovoProcesso()" class="w-full py-3.5 bg-gradient-to-r from-amber-600 to-yellow-600 text-stone-950 font-black rounded-2xl shadow-lg border border-yellow-300/40 uppercase">
+              ⚔️ Criar Guardião
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- MODAL: ADIAR CONSCIENTE (PAUSA DE CONTEXTO) -->
+    <template x-if="modalAdiar">
+      <div class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-4 z-50">
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 space-y-4 border border-blue-500/50 animate-fade-in">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base lotr-title font-bold text-blue-300">⏸️ Adiar Consciente</h3>
+            <button @click="modalAdiar = false" class="text-amber-400 text-sm font-bold">✕</button>
+          </div>
+
+          <p class="text-xs text-amber-200/70">Registre o motivo do contexto para suspender o alerta sem culpa.</p>
+
+          <div class="space-y-3 text-xs">
+            <input type="text" x-model="motivoAdiar" placeholder="Ex: Obra na casa / Viagem / TPM" class="w-full p-3 bg-stone-900 border border-stone-700 rounded-xl text-amber-100">
+            <button @click="confirmarAdiar()" class="w-full py-3.5 bg-blue-900 hover:bg-blue-800 text-blue-100 font-bold rounded-2xl border border-blue-700">
+              🔵 Registrar Contexto
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+  </div>
+
+  <!-- FIREBASE MODULE (PROJETO BENJAMIN-EXPRESS-OS) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoCzavo5Poj1kjKZbJ9rUwkLQyyjpMgmI",
+      authDomain: "benjamin-express-os.firebaseapp.com",
+      projectId: "benjamin-express-os",
+      storageBucket: "benjamin-express-os.firebasestorage.app",
+      messagingSenderId: "318003877871",
+      appId: "1:318003877871:web:54f4390f54c7710c5cc81a",
+      measurementId: "G-41JWT5ZN72"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.db = db;
+    window.doc = doc;
+    window.setDoc = setDoc;
+    window.getDoc = getDoc;
+    window.onSnapshot = onSnapshot;
+  </script>
+
+  <!-- LÓGICA DO APP (AlpineJS) -->
+  <script>
+    function ritmosApp() {
+      return {
+        loading: true,
+        modalNovo: false,
+        modalAdiar: false,
+        idxAdiar: null,
+        motivoAdiar: '',
+
+        novo: {
+          nome: '',
+          icon: '🌿',
+          categoria: 'Ambientes',
+          diasFreq: 3,
+          tipo: 'dias'
+        },
+
+        // PROCESSOS INICIAIS BASEADOS NO SEU PAINEL
+        processos: [
+          { id: 'p1', nome: 'Operação Quintal Cheiroso', icon: '🌿', categoria: 'Ambientes', ultimaData: '2026-07-27', diasFreq: 2, tipo: 'estado', adiado: false, motivo: '' },
+          { id: 'p2', nome: 'Ciclo do Lixo', icon: '🗑️', categoria: 'Ciclos', ultimaData: '2026-07-27', diasFreq: 1, tipo: 'dias', adiado: false, motivo: '' },
+          { id: 'p3', nome: 'Ciclo da Pia', icon: '🍽️', categoria: 'Cozinha', ultimaData: '2026-07-27', diasFreq: 1, tipo: 'dias', adiado: false, motivo: '' },
+          { id: 'p4', nome: 'Ciclo dos Panos de Chão', icon: '🧺', categoria: 'Roupas', ultimaData: '2026-07-27', diasFreq: 4, tipo: 'dias', adiado: false, motivo: '' },
+          { id: 'p5', nome: 'Troca da Roupa de Cama', icon: '🛏️', categoria: 'Roupas', ultimaData: '2026-07-18', diasFreq: 7, tipo: 'dias', adiado: true, motivo: 'Obra na casa' },
+          { id: 'p6', nome: 'Manutenção da Bolsa', icon: '👜', categoria: 'Equipamentos', ultimaData: '2026-07-09', diasFreq: 14, tipo: 'dias', adiado: false, motivo: '' }
+        ],
+
+        // CÁLCULO DE DIAS DESDE A ÚLTIMA EXECUÇÃO
+        calcularDiasPassados(dataStr) {
+          if (!dataStr) return 0;
+          const [ano, mes, dia] = dataStr.split('-').map(Number);
+          const ultima = new Date(ano, mes - 1, dia);
+          const hoje = new Date();
+          hoje.setHours(0,0,0,0);
+          const diff = Math.floor((hoje - ultima) / (1000 * 60 * 60 * 24));
+          return Math.max(0, diff);
+        },
+
+        obterEstadoCalculado(item) {
+          if (item.adiado) return 'adiado';
+          if (item.tipo === 'estado') {
+            const passados = this.calcularDiasPassados(item.ultimaData);
+            return passados >= item.diasFreq ? 'observar' : 'ideal';
+          }
+
+          const passados = this.calcularDiasPassados(item.ultimaData);
+          const f = Number(item.diasFreq);
+
+          if (passados <= f) return 'ideal';
+          if (passados <= f + 2) return 'media';
+          if (passados <= f + 4) return 'atencao';
+          return 'critico';
+        },
+
+        contarEstado(estado) {
+          return this.processos.filter(p => this.obterEstadoCalculado(p) === estado).length;
+        },
+
+        obterClasseCartao(item) {
+          const st = this.obterEstadoCalculado(item);
+          if (st === 'ideal') return 'card-ideal';
+          if (st === 'media') return 'card-media';
+          if (st === 'atencao') return 'card-atencao';
+          if (st === 'critico') return 'card-critico';
+          if (st === 'adiado') return 'card-adiado';
+          return 'card-observar';
+        },
+
+        obterBadgeStatus(item) {
+          const st = this.obterEstadoCalculado(item);
+          if (st === 'ideal') return 'bg-emerald-950 text-emerald-300 border-emerald-800';
+          if (st === 'media') return 'bg-amber-950 text-amber-300 border-amber-800';
+          if (st === 'atencao') return 'bg-orange-950 text-orange-300 border-orange-800';
+          if (st === 'critico') return 'bg-rose-950 text-rose-300 border-rose-800';
+          if (st === 'adiado') return 'bg-blue-950 text-blue-300 border-blue-800';
+          return 'bg-purple-950 text-purple-300 border-purple-800';
+        },
+
+        obterTextoStatus(item) {
+          const st = this.obterEstadoCalculado(item);
+          if (st === 'ideal') return '🟢 Ideal';
+          if (st === 'media') return '🟡 Janela Média';
+          if (st === 'atencao') return '🟠 Atenção';
+          if (st === 'critico') return '🔴 Crítico';
+          if (st === 'adiado') return '🔵 Contexto Adiado';
+          return '🟣 Hora de Observar';
+        },
+
+        obterMensagemRitmo(item) {
+          const st = this.obterEstadoCalculado(item);
+          const dias = this.calcularDiasPassados(item.ultimaData);
+
+          if (st === 'adiado') return `Contexto registrado: ${item.motivo || 'Pausado'}`;
+          if (st === 'observar') return `Faz ${dias} dias da última vez. Vale dar uma olhada visual.`;
+          if (st === 'ideal') return `Tudo tranquilo (Feito há ${dias} dia(s)).`;
+          if (st === 'media') return `Janela de oportunidade aberta (Feito há ${dias} dias).`;
+          if (st === 'atencao') return `Aproximando do limite. Inclua nas próximas prioridades.`;
+          return `Passou da margem! Verificar se precisa de manutenção real.`;
+        },
+
+        formatarData(dataStr) {
+          if (!dataStr) return '--/--';
+          const [ano, mes, dia] = dataStr.split('-');
+          return `${dia}/${mes}`;
+        },
+
+        async initApp() {
+          const cache = localStorage.getItem('ritmos_casa_backup');
+          if (cache) {
+            try {
+              this.processos = JSON.parse(cache);
+            } catch(e) {}
+          }
+
+          const checkDb = setInterval(async () => {
+            if (window.db) {
+              clearInterval(checkDb);
+              const docRef = window.doc(window.db, "modo_casa", "ritmos_casa");
+
+              try {
+                const snap = await window.getDoc(docRef);
+                if (snap.exists() && snap.data().processos) {
+                  this.processos = snap.data().processos;
+                  this.salvarLocal();
+                }
+              } catch(e) {}
+
+              window.onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists() && docSnap.data().processos) {
+                  this.processos = docSnap.data().processos;
+                  this.salvarLocal();
+                }
+                this.loading = false;
+              }, () => { this.loading = false; });
+            }
+          }, 100);
+        },
+
+        salvarLocal() {
+          localStorage.setItem('ritmos_casa_backup', JSON.stringify(this.processos));
+        },
+
+        async saveState() {
+          this.salvarLocal();
+          if (window.db) {
+            const docRef = window.doc(window.db, "modo_casa", "ritmos_casa");
+            await window.setDoc(docRef, {
+              processos: this.processos,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+          }
+        },
+
+        marcarFizAgora(idx) {
+          const hojeIso = new Date().toISOString().split('T')[0];
+          this.processos[idx].ultimaData = hojeIso;
+          this.processos[idx].adiado = false;
+          this.processos[idx].motivo = '';
+          this.saveState();
+        },
+
+        abrirAdiar(idx) {
+          this.idxAdiar = idx;
+          this.motivoAdiar = '';
+          this.modalAdiar = true;
+        },
+
+        confirmarAdiar() {
+          if (this.idxAdiar !== null) {
+            this.processos[this.idxAdiar].adiado = true;
+            this.processos[this.idxAdiar].motivo = this.motivoAdiar || 'Adiado conscientemente';
+            this.modalAdiar = false;
+            this.saveState();
+          }
+        },
+
+        abrirModalNovo() {
+          this.novo = { nome: '', icon: '🌿', categoria: 'Ambientes', diasFreq: 3, tipo: 'dias' };
+          this.modalNovo = true;
+        },
+
+        salvarNovoProcesso() {
+          if (!this.novo.nome) return;
+          const hojeIso = new Date().toISOString().split('T')[0];
+          this.processos.push({
+            id: 'p_' + Date.now(),
+            nome: this.novo.nome,
+            icon: this.novo.icon || '🌿',
+            categoria: this.novo.categoria,
+            ultimaData: hojeIso,
+            diasFreq: Number(this.novo.diasFreq) || 3,
+            tipo: this.novo.tipo,
+            adiado: false,
+            motivo: ''
+          });
+          this.modalNovo = false;
+          this.saveState();
+        },
+
+        excluirProcesso(idx) {
+          if (confirm('Deseja remover este guardião do Palantír?')) {
+            this.processos.splice(idx, 1);
+            this.saveState();
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
